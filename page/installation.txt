@@ -1,0 +1,12 @@
+1. Install [VISE](https://github.com/letilav0/VISE/releases/latest) (made and tested with 1.1.0) and start the game once to check that it works.
+2. Close the game.
+3. Extract the zip into the folder with your launcher's `.exe` (VODKA: the folder with `vodka.exe`; LMB: the `bin` folder). You should now have a `packages/better_preview` folder there.
+4. Start the game, open a trunk, go to **Items** and highlight an outfit.
+
+**Update:** close the game, delete `packages/better_preview`, then install as above.
+
+**Uninstall:** close the game and delete `packages/better_preview`.
+
+## Not working?
+
+Open `vise.log` in the game folder. It should have the lines `better_preview: loaded` and `better_preview plugin: ready, 10013 pictures`. If not, check your VISE version and that `packages/better_preview/vise.mod.json` exists.

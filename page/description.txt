@@ -1,0 +1,29 @@
+The trunk's wheel gives you the name of an outfit, not what it looks like. **Better Preview** shows it in the middle of the wheel before you put it on.
+
+## What it does
+
+- **Outfits:** flick through your saved outfits and outfit packs, and the preview changes with each one
+- **Hats, glasses, masks and body armor:** see-through while off, solid once you wear them
+- **Jason and Lucia:** each has their own mannequin, clothes, hairstyle and hair colour
+- **Worn your way:** tucked in, open or with the hood up, where there is a picture of it
+- **A clear tile:** the outfit's name, with a checkmark on the one you have on
+
+There are pictures of over 6,000 clothes and colours and more than 200 hairstyles. It only shows things: it never changes your clothes or your save.
+
+## Requirements
+
+- **GTA VI build 1.0.2.1** on PC
+- **[VISE](https://github.com/letilav0/VISE/releases/latest)**. Made and tested with 1.1.0.
+
+> **Do not put this mod in the `mods` folder.** It runs through VISE.
+
+## Good to know
+
+- About 150 items have no picture yet, because there was none to draw them from. Most are helmets, piercings and a few uniforms. The preview shows the same item in another colour if it can, and otherwise leaves it out.
+- Clothes added by other mods are not shown.
+- Jason's Thrillbilly MX Gear has no mannequin picture yet.
+- Outfit names in Cyrillic letters do not show properly in the tile.
+
+## Credits
+
+- **[GTA Fits](https://gtafits.com)** for the clothing pictures the previews are drawn from
