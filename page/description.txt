@@ -27,3 +27,11 @@ There are pictures of over 6,000 clothes and colours and more than 200 hairstyle
 ## Credits
 
 - **[GTA Fits](https://gtafits.com)** for the clothing pictures the previews are drawn from
+
+## Wrong or missing clothes?
+
+If a clothing item is incorrect or missing, please leave a comment or [open an issue on GitHub](https://github.com/clock-worked/better-preview/issues) with:
+
+- A picture of the outfit in the game
+- A picture of what the preview shows
+- The names of the clothing items
