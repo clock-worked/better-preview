@@ -10,6 +10,14 @@ The trunk's wheel gives you the name of an outfit, not what it looks like. **Bet
 
 There are pictures of over 6,000 clothes and colours and more than 200 hairstyles. It only shows things: it never changes your clothes or your save.
 
+## Works with Vause's mods
+
+Better Preview is compatible with these mods by **Vause** (Vausito). They are optional and not included:
+
+- **[More Saved Outfits and Rename](https://github.com/Vausito/more-saved-outfits-and-rename):** your extra outfits get a preview, and the tile shows the names you typed
+- **[Extended Trunk Outfits](https://github.com/Vausito/extended-trunk-outfits)**
+- **[Hair Control](https://github.com/Vausito/hair-control)**
+
 ## Requirements
 
 - **GTA VI build 1.0.2.1** on PC

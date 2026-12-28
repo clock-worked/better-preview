@@ -26,6 +26,14 @@ There are pictures of over 6,000 clothes and colours and more than 200 hairstyle
 ![Hairstyles](docs/images/hairstyles.jpg)
 ![Outfits](docs/images/collection.jpg)
 
+## Works with Vause's mods
+
+Better Preview is compatible with these mods by **Vause** (Vausito). They are optional and not included:
+
+- **[More Saved Outfits and Rename](https://github.com/Vausito/more-saved-outfits-and-rename):** your extra outfits get a preview, and the tile shows the names you typed
+- **[Extended Trunk Outfits](https://github.com/Vausito/extended-trunk-outfits)**
+- **[Hair Control](https://github.com/Vausito/hair-control)**
+
 ## Requirements
 
 - **GTA VI build 1.0.2.1** on PC
