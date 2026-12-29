@@ -52,7 +52,7 @@ A kit is 8 lower case hex digits; `who` is "l" or "j"; colours are {r, g, b} fro
     { mode = "none" | "saved" | "worn" | "pack" | "item", on_items, on_outfits, tile, outfit, pack = kit?, pack_by = ("id" | "name")?, slots?, title = text?, name = text?, hide = { label } }
 
 - `mode` "none": nothing to show (closed, another page, no outfit yet). `title` is drawn in the tile; `name` is what the name label says (nil for a numbered name's own label use).
-- `hide`: the labels the script blanks. Page -1 (unreadable) counts as the Items page with the outfit tile and hides nothing.
+- `hide`: the labels the script blanks. Page -1 (the plugin cannot read the wheel) shows nothing and hides nothing.
 - `Highlight.item(event, read, worn, named, owned, p, who)`: which kit a single tile has: `{ kit, on, how }` or nil. `worn` = { [kit] = true } what is really on, `named` = { [kit] = label },
 - `Highlight.is_on(read, active, pack_on)`: whether the highlighted outfit is on, for the checkmark. `active`: the saved outfit the game says is on; `pack_on`: every piece of the pack is worn.
   `owned(kit)` = boolean, asked only when needed and at most once for each kit. The only owned one, else the worn one, else the first owned, else the first of the name. `how` is for the log.

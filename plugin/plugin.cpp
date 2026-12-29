@@ -53,6 +53,11 @@ constexpr size_t title_at = 0x6C, name_at = 0x70, tile_at = 0xFC, page_at = 0x10
 // The middle shows whichever of the two the game wrote last: the name label, or this script string (chars at +0x28, their
 // count at +8, bytes per char at +0x10).
 constexpr size_t words_at = 0x78;
+// The scripts' memory hangs off the game's own per-thread data. Which of the thread's slots that is in depends on the launcher: 20 with
+// LMB 0.8.1, others elsewhere. The game's own number for it is at this address, but some launchers put 0 there.
+constexpr uint64_t slot_rva = 0x06E08B2C;
+constexpr uint32_t most_slots = 128, no_slot = ~0u;
+constexpr uint32_t search_again = 30, give_up = 60; // ticks
 constexpr uint64_t notify_field = 0x635B9DBEC306DF1D; // UIEVENTS::_EVENTS_UI_NOTIFY_FIELD_CHANGED (&field); takes the UI lock itself
 // The saved outfits of each character: address and count (u16, at +8) of entries of 0x948 bytes: the character at +0, the outfits
 // at +0x10, their count (u16) at +0x18. An outfit is 16 bytes: its hash, 4 unknown, its name label (0 = nothing saved) at +8,
@@ -115,6 +120,14 @@ template <class T> T read(uint64_t at) noexcept
 {
     T value{};
     return copy(at, &value, sizeof value) ? value : T{};
+}
+
+// Asked before following addresses that may be anything: a caught fault costs far more, and some launchers log each one.
+bool readable(uint64_t at, size_t size) noexcept
+{
+    MEMORY_BASIC_INFORMATION part{};
+    return at >= 0x10000 && VirtualQuery(reinterpret_cast<const void*>(at), &part, sizeof part) && part.State == MEM_COMMIT &&
+           !(part.Protect & (PAGE_NOACCESS | PAGE_GUARD)) && at + size <= reinterpret_cast<uint64_t>(part.BaseAddress) + part.RegionSize;
 }
 
 // The folder of a loaded file, "" if it is not loaded
@@ -204,6 +217,8 @@ struct State {
     bool told = false; // the saved outfits, once each time the wheel opens
     std::unordered_map<uint32_t, bool> named_by_text; // outfit -> its name is free text
     bool open = false, tracing = false, busy_logged = false;
+    uint32_t memory_slot = no_slot, search_in = 0, unread = 0; // where the scripts' memory was found; ticks until the next search; ticks without the wheel's data
+    bool unread_said = false;
 
     explicit State(vise::Host api) : host(api) {}
 
@@ -268,20 +283,57 @@ struct State {
         return 0;
     }
 
+    // The wheel's data by way of this thread's data, 0 = not there. Only an object of the wheel's own class counts.
+    static uint64_t object_by(uint64_t thread, uint32_t handle)
+    {
+        const auto table = read<uint64_t>(thread + 0x1470) + (handle & 0xF) * 64ull;
+        const auto places = read<uint64_t>(table + 0x1590);
+        const auto step = read<uint32_t>(table + 0x159C);
+        if (!places || !step || step > 256)
+            return 0;
+        const auto object = read<uint64_t>(places + ((handle >> 4) & 0xFFFF) * static_cast<uint64_t>(step)) & script_address;
+        return object && class_of(object) == wheel_class ? object : 0;
+    }
+
+    // The slot found once is kept. While there is none, or the wheel is not behind it, all are tried again now and then.
+    uint64_t find_object(uint32_t handle)
+    {
+        const auto all = __readgsqword(0x58);
+        if (memory_slot != no_slot)
+            if (const auto object = object_by(read<uint64_t>(all + memory_slot * 8ull), handle))
+                return object;
+        if (search_in) {
+            --search_in;
+            return 0;
+        }
+        search_in = search_again;
+        const auto attempt = [&](uint32_t i) -> uint64_t {
+            if (i >= most_slots || !readable(all + i * 8ull, 8))
+                return 0;
+            const auto thread = read<uint64_t>(all + i * 8ull);
+            if (!readable(thread + 0x1470, 8) || !readable(read<uint64_t>(thread + 0x1470) + (handle & 0xF) * 64ull + 0x1590, 16))
+                return 0;
+            const auto object = object_by(thread, handle);
+            if (object && memory_slot != i) {
+                memory_slot = i;
+                detail(("the scripts' memory is in slot " + std::to_string(i)).c_str());
+            }
+            return object;
+        };
+        if (const auto object = attempt(read<uint32_t>(image + slot_rva)))
+            return object;
+        for (uint32_t i = 0; i < most_slots; ++i)
+            if (const auto object = attempt(i))
+                return object;
+        return 0;
+    }
+
     // The object can move at any time the game's scripts run, so it is looked up again at every tick.
-    Shown look() const
+    Shown look()
     {
         const auto handle = wheel_handle();
-        if (!handle)
-            return {};
-        const auto thread = read<uint64_t>(__readgsqword(0x58) + 0xA0); // the game's per-thread data; the script thread's here
-        const auto table = read<uint64_t>(thread + 0x1470) + (handle & 0xF) * 64ull;
-        const auto slots = read<uint64_t>(table + 0x1590);
-        const auto step = read<uint32_t>(table + 0x159C);
-        if (!slots || !step || step > 256)
-            return {};
-        const auto object = read<uint64_t>(slots + ((handle >> 4) & 0xFFFF) * static_cast<uint64_t>(step)) & 0x00FFFFFFFFFFFFFF;
-        if (!object || read<uint32_t>(read<uint64_t>(object) + 0x18) != wheel_class)
+        const auto object = handle ? find_object(handle) : 0;
+        if (!object)
             return {};
         unsigned char data[0x108];
         if (!copy(object, data, sizeof data))
@@ -292,7 +344,7 @@ struct State {
         std::memcpy(&now.title, data + title_at, 4);
         std::memcpy(&now.name, data + name_at, 4);
         std::memcpy(&now.words, data + words_at, 8);
-        now.words &= 0x00FFFFFFFFFFFFFF;
+        now.words &= script_address;
         now.object = object;
         return now;
     }
@@ -647,6 +699,17 @@ struct State {
         covered = 0;
     }
 
+    // Without its data there is no telling which page the wheel is on, so the script shows nothing. Said once.
+    void say_unread()
+    {
+        unread = shown.object ? 0 : unread + 1;
+        if (unread < give_up || unread_said)
+            return;
+        unread_said = true;
+        say(wheel_handle() ? "cannot read the wheel (its data is not in this thread's memory), so there is no preview"
+                           : "cannot read the wheel (the game does not list its data), so there is no preview");
+    }
+
     void redraw_texts()
     {
         for (const auto at : {title_at, name_at}) {
@@ -742,6 +805,7 @@ struct State {
             exact = 0;
             tiles_of = 0; // looked for again each time: the game may have moved them
             told = false;
+            search_in = unread = 0;
             free_text = false;
             since_move = since_label = since_words = settle + 2;
             if (open)
@@ -757,6 +821,7 @@ struct State {
         if (open) {
             const auto before = shown;
             shown = look();
+            say_unread();
             uncover_name();
             changed = changed || !shown.same(before);
             const auto held = exact;
@@ -871,7 +936,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info) try
 {
     if (!host || host->size < offsetof(vise_host_api_v1, register_script) || host->abi_major != 1 || host->abi_minor < 10) // 1.10: the canvas
         return VISE_ERR_ABI_MISMATCH;
-    if (const auto status = vise::fill_info(info, "better_preview", "1.0.0", "clock-worked"); status != VISE_OK)
+    if (const auto status = vise::fill_info(info, "better_preview", "1.0.1", "clock-worked"); status != VISE_OK)
         return status;
     info->abi_minor = 10;
     const vise::Host api(host);

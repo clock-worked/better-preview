@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1 - 2026-12-29
+
+- The preview no longer stays on every page of the wheel, over the names, with some launchers
+- If VISE cannot read the clothes, `vise.log` says so once, in plain words, and the wheel stays as it is
+
 ## 1.0.0 - 2026-12-28
 
 First public release.

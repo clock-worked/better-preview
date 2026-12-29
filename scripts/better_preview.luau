@@ -15,6 +15,7 @@ type Item = { kit: string, variant: string?, shown: string }
 
 local FOLDER = "better_preview/"
 local NONE = "0x0000000000000000"
+local READER = "VISE::_GET_OUTFIT_COLLECTION_ITEM"
 -- Measured on a 3413 x 1440 screenshot: the wheel's middle, and the room between its top and bottom tiles (0.39).
 local HEIGHT = 0.298 -- of the screen, for the part below. The figure is 9% smaller than before, to make room for the feet
 local CENTRE = 0.488 -- of the screen's height, from the top
@@ -54,6 +55,8 @@ local pack_on = false -- the player has on all of the highlighted pack
 local check_s = 0
 local helper = false -- better_preview.asi answered
 local hello_s, hellos = 0, 0
+local can_read, refusals = false, 0 -- whether VISE offers READER, and how often it did not
+local last_failure = ""
 local last_lines: { [string]: string } = {}
 
 local function log(line: string)
@@ -87,6 +90,20 @@ local function item_of(kit: string, variant: string?): Item
     return { kit = kit, variant = variant, shown = pictures.shown(kit, if label ~= nil then words_of(label) else nil, who()) }
 end
 
+-- VISE offers READER only if it finds the game's code for it. Without it no clothes can be read: then the plugin is not greeted either, so
+-- it leaves the wheel alone. Any other answer, such as one about the thread, does not mean that it is missing.
+local function reader_there(): boolean
+    if not can_read then
+        local ok, err = pcall(vise.native.call, READER, "i32,i32->u64", -1, 0)
+        can_read = ok or string.find(tostring(err), "not_found", 1, true) == nil
+        refusals += if can_read then 0 else 1
+        if refusals == 3 and not can_read then
+            log(`no preview: VISE does not offer {READER}, which reads the clothes. The line "{READER} not offered" near the top of vise.log says why. Often another mod changed the same game code, or VISE needs an update.`)
+        end
+    end
+    return can_read
+end
+
 -- Asks the plugin what the pieces without a picture are called. The answer comes as an event.
 local function learn(items: { Item })
     if not helper then
@@ -112,7 +129,7 @@ end
 local function read_collection(c: any): { Item }
     local out: { Item } = {}
     for i = 0, 127 do
-        local item = vise.native.call("VISE::_GET_OUTFIT_COLLECTION_ITEM", "i32,i32->u64", c, i)
+        local item = vise.native.call(READER, "i32,i32->u64", c, i)
         if item == NONE then
             break
         end
@@ -320,7 +337,7 @@ vise.on_unload(function(reason)
 end)
 
 vise.events.on("better_preview:wheel", function(now: any)
-    if type(now) ~= "table" then
+    if type(now) ~= "table" or not can_read then
         return
     end
     if not helper then
@@ -373,6 +390,13 @@ vise.on_tick(function(dt: number)
         return
     end
     hello_s -= dt
+    if hello_s <= 0 and not reader_there() then
+        hello_s = 5
+        return
+    end
+    if not can_read then
+        return
+    end
     if not helper and hello_s <= 0 then
         hello_s = 5
         hellos += 1
@@ -405,8 +429,9 @@ vise.on_tick(function(dt: number)
     end
     wait_s = if wheel.open and not read.on_outfits then 0.5 else 3
     local ok, figure, mode = pcall(make_figure)
-    if not ok then
-        log("reading the clothes failed: " .. tostring(figure))
+    if not ok and last_failure ~= tostring(figure) then -- not again at every try
+        last_failure = tostring(figure)
+        log("reading the clothes failed: " .. last_failure)
     end
     if not ok or figure == nil then
         show(nil)

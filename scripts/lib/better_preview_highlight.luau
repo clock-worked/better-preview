@@ -28,45 +28,43 @@ type Found = { kit: string, on: boolean, how: string }
 
 -- words_of(label) must give the game's own words for a label the script has blanked too.
 function Highlight.read(event: any, words_of: (number) -> string?, p: any, who: string): Read
-    local unreadable = event.page == -1 -- then the preview shows on every page, and the game's texts stay
-    local on_items = event.open == true and (unreadable or event.page == 1)
-    local on_outfits = on_items and (unreadable or event.title == OUTFITS)
+    -- Page -1: the plugin cannot read the wheel. Then nothing shows, for it would stand on every page, over the game's names.
+    local on_items = event.open == true and event.page == 1
+    local on_outfits = on_items and event.title == OUTFITS
     local read: Read = {
         mode = "none",
         on_items = on_items,
         on_outfits = on_outfits,
-        tile = if unreadable then 3 else event.tile,
+        tile = event.tile,
         outfit = event.outfit,
         hide = {},
     }
     if not on_items then
         return read
     end
-    if not unreadable then
-        local function words(label: number): string?
-            return if label ~= 0 then words_of(label) else nil
+    local function words(label: number): string?
+        return if label ~= 0 then words_of(label) else nil
+    end
+    if words(event.title) ~= nil then
+        table.insert(read.hide, event.title)
+    end
+    local label = words(event.name)
+    if label ~= nil then
+        table.insert(read.hide, event.name)
+    end
+    -- A numbered name is no label: the name label is still that of the outfit before. The second one of a name has number 1.
+    if event.text then
+        local saved = words(event.saved)
+        read.title = if saved == nil or saved == "" then "Saved outfit" else `{saved} {event.number + 1}`
+    else
+        read.title = label
+        -- A name typed in More Saved Outfits and Rename. It is no name of a pack, so read.name stays nil.
+        if label == nil and on_outfits and event.typed ~= nil then
+            read.title = if event.typed ~= "" then event.typed else "Saved outfit"
         end
-        if words(event.title) ~= nil then
-            table.insert(read.hide, event.title)
-        end
-        local label = words(event.name)
-        if label ~= nil then
-            table.insert(read.hide, event.name)
-        end
-        -- A numbered name is no label: the name label is still that of the outfit before. The second one of a name has number 1.
-        if event.text then
-            local saved = words(event.saved)
-            read.title = if saved == nil or saved == "" then "Saved outfit" else `{saved} {event.number + 1}`
-        else
-            read.title = label
-            -- A name typed in More Saved Outfits and Rename. It is no name of a pack, so read.name stays nil.
-            if label == nil and on_outfits and event.typed ~= nil then
-                read.title = if event.typed ~= "" then event.typed else "Saved outfit"
-            end
-        end
-        if not (on_outfits and event.text) then
-            read.name = label
-        end
+    end
+    if not (on_outfits and event.text) then
+        read.name = label
     end
     if not on_outfits then
         local slots = SLOTS[event.tile]

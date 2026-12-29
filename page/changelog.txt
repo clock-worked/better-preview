@@ -1,3 +1,8 @@
+1.0.1
+- The preview no longer stays on every page of the wheel, over the names, with some launchers
+- If VISE cannot read the clothes, vise.log says so once, in plain words, and the wheel stays as it is
+- Updating: close the game, delete packages/better_preview, then extract the new version
+
 1.0.0
 First public release.
 - A picture of the highlighted outfit in the middle of the Items wheel, for Jason and Lucia
