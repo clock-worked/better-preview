@@ -34,7 +34,7 @@ type Result = { parts: { Part }, whose: string, key: string, with_picture: { str
 
 local NOT_ON = 0.45 -- how solid a highlighted item is that the player does not wear
 -- What the player keeps on with every outfit. An outfit with something of a group drops all that is worn of it.
-local GROUP: { [string]: string } = { hat = "hat", headband = "hat", headphones = "hat", mask = "mask", glasses = "glasses", armor = "armor" }
+local GROUP: { [string]: string } = { hat = "hat", headband = "hat", headphones = "hat", mask = "mask", glasses = "glasses", armor = "armor", parachute = "parachute" }
 
 local Figure = {}
 

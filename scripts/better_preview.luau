@@ -35,6 +35,8 @@ local CHECKS = { 17, 22, 26, 29, 35, 38, 43, 52, 69 }
 local BLANK = " "
 local JASON, LUCIA = 0x072B3FF4, 0xD058819F
 local ASK_AGAIN = 5 -- seconds
+local PARACHUTE = 0x02874CE7 -- the item, and the label of its name
+local FIRST_CARRIED, ITEM_OF = "0xB0D3D66927F932D5", "0x5EBD4F93250CD485" -- _GET_OBJECT_ITEM_HASH
 local DETAILS = false -- true: vise.log tells what was highlighted, worn and drawn
 
 local wheel: any = { open = false, who = 0, outfit = 0 } -- the plugin's last message
@@ -207,6 +209,18 @@ local function read_armor(worn: { Item }): string?
     return if armor ~= "" then armor else pictures.named("body armor", "j")[1]
 end
 
+-- Nor is a parachute: it is a thing the player carries, and only while the wheel does not say "hidden" (seen in game on 2026-12-30).
+-- The game has one item for all colours, so its first picture is shown.
+local function read_parachute(): string?
+    local ok, on_back = pcall(function(): boolean
+        local ped = vise.native.call("PLAYER::PLAYER_PED_ID", "->h")
+        local thing = if vise.native.handle_valid(ped) then vise.native.call(FIRST_CARRIED, "h->h", ped) else nil
+        return thing ~= nil and vise.native.handle_valid(thing) and vise.native.call(ITEM_OF, "h->u32", thing) == PARACHUTE
+    end)
+    log_new("parachute", `parachute {if not ok then "not readable: " .. tostring(on_back) elseif on_back then "on the back" else "not on the back"}`)
+    return if ok and on_back then pictures.labelled(PARACHUTE, who())[1] else nil
+end
+
 -- Saved outfits hold no hair, so the preview always gets the player's own. The style, and the colour put on it.
 local function read_hair(): (string, string, string?)
     local names: { string } = {}
@@ -254,6 +268,11 @@ local function make_figure(): (any, string)
         last_variant[item.kit] = item.variant :: string
     end
     log_new("worn", "worn (* has a picture of its own for that): " .. ways_of(worn))
+    local parachute = if #worn > 0 then read_parachute() else nil
+    if parachute ~= nil then
+        table.insert(worn, { kit = parachute, shown = parachute } :: any)
+        on[parachute] = true
+    end
     local facts: any = { who = who(), worn = worn, armor = read_armor(worn) }
     if facts.armor ~= nil then
         on[facts.armor] = true
@@ -277,10 +296,13 @@ local function make_figure(): (any, string)
         if found ~= nil then
             local shown = pictures.shown(found.kit, read.name, who())
             local picture = pictures.of(shown)
-            if picture ~= nil and picture.slot == "armor" then -- a parachute has the same tile
+            local slots = read.slots
+            if picture ~= nil and picture.slot == "armor" then
                 armor = shown
+            elseif picture ~= nil and picture.slot == "parachute" then -- it has the armor's tile, but goes over it
+                slots = { parachute = true }
             end
-            facts.item = { kit = found.kit, variant = last_variant[found.kit], shown = shown, on = found.on, slots = read.slots }
+            facts.item = { kit = found.kit, variant = last_variant[found.kit], shown = shown, on = found.on, slots = slots }
         end
     end
     facts.hair, facts.dye, facts.hair_variant = read_hair()

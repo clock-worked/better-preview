@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.2 - 2026-12-30
+
+- The parachute bag is solid while it is on your back and see-through while it is hidden, also with your outfits
+- Body armor stays in the preview while the parachute is highlighted
+
 ## 1.1.1 - 2026-12-30
 
 - A preview of the parachute bag, for Lucia and Jason

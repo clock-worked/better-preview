@@ -43,7 +43,7 @@ A kit is 8 lower case hex digits; `who` is "l" or "j"; colours are {r, g, b} fro
 
 - `parts` in drawing order (stable: by layer, then as given). No items at all: `parts` is empty. Items without any picture: the mannequin alone.
 - `key` differs whenever anything drawn differs, the variant too.
-- With an outfit, worn hats, headbands, headphones, masks, glasses and armor are added, unless the outfit has something of that **group**: {hat, headband, headphones}, {mask}, {glasses}, {armor}.
+- With an outfit, worn hats, headbands, headphones, masks, glasses and armor are added, unless the outfit has something of that **group**: {hat, headband, headphones}, {mask}, {glasses}, {armor}, {parachute}.
 - An item that is not on is 0.45 solid and replaces the worn pieces of its `slots`. One that is on: what is worn, all solid.
 - `whose`: the majority of the clothes with a picture (head things and armor do not count), a tie = `who`. Then `p.fitted` for hats and the like.
 - `Figure.whose(p, items, who)`: that same vote, for the caller.

@@ -936,7 +936,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info) try
 {
     if (!host || host->size < offsetof(vise_host_api_v1, register_script) || host->abi_major != 1 || host->abi_minor < 10) // 1.10: the canvas
         return VISE_ERR_ABI_MISMATCH;
-    if (const auto status = vise::fill_info(info, "better_preview", "1.1.1", "clock-worked"); status != VISE_OK)
+    if (const auto status = vise::fill_info(info, "better_preview", "1.1.2", "clock-worked"); status != VISE_OK)
         return status;
     info->abi_minor = 10;
     const vise::Host api(host);

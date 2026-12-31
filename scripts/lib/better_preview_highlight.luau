@@ -9,7 +9,7 @@ local WORN: { [number]: boolean } = { [0xCAF69450] = true, [0x71CA3DD5] = true }
 type Slots = { [string]: boolean }
 -- What each single tile is about: a highlighted piece takes the place of the worn ones there.
 local HEADWEAR: Slots = { hat = true, headband = true, headphones = true }
-local SLOTS: { [number]: Slots } = { [0] = { mask = true }, [1] = HEADWEAR, [2] = HEADWEAR, [5] = { armor = true, parachute = true }, [6] = { glasses = true } }
+local SLOTS: { [number]: Slots } = { [0] = { mask = true }, [1] = HEADWEAR, [2] = HEADWEAR, [5] = { armor = true }, [6] = { glasses = true } }
 
 type Read = {
     mode: string, -- "none", "saved", "worn", "pack" or "item"

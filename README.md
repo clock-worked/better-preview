@@ -13,7 +13,7 @@ The trunk's wheel gives you the name of an outfit, not what it looks like. **Bet
 ## What it does
 
 - **Outfits:** flick through your saved outfits and outfit packs, and the preview changes with each one
-- **Hats, glasses, masks and body armor:** see-through while off, solid once you wear them
+- **Hats, glasses, masks, body armor and the parachute:** see-through while off, solid once you wear them
 - **Jason and Lucia:** each has their own mannequin, clothes, hairstyle and hair colour
 - **Worn your way:** tucked in, open or with the hood up, where there is a picture of it
 - **A clear tile:** the outfit's name, with a checkmark on the one you have on
