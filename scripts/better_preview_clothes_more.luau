@@ -1,8 +1,6 @@
 --!strict
 -- Made by art/make_index.py. [kit] = character, layer, x, y, width, height; or [name] = kits
 return {
-["70b3d736"]="j 30 219 390 186 423",
-["92647dbf"]="j 90 252 75 102 63",
 ["eba27835"]="j 30 216 405 183 177",
 ["0184ea77"]="l 20 168 846 180 54",
 ["c44f43f9"]="j 30 216 390 192 423",

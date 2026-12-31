@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.3 - 2026-12-31
+
+- No more white block over Lucia when she wears one of three ear piercings (Right Flat Star Stud, Right Helix & Flat Set or Right Helix & Tragus Set, in Gold & Diamond)
+- Jason no longer shows as Lucia when none of his clothes has a picture, such as clothes from other mods
+
 ## 1.1.2 - 2026-12-30
 
 - The parachute bag is solid while it is on your back and see-through while it is hidden, also with your outfits

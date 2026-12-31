@@ -1,3 +1,8 @@
+1.1.3
+- No more white block over Lucia when she wears one of three ear piercings (Right Flat Star Stud, Right Helix & Flat Set or Right Helix & Tragus Set, in Gold & Diamond)
+- Jason no longer shows as Lucia when none of his clothes has a picture, such as clothes from other mods
+- Updating: close the game, delete packages/better_preview, then extract the new version
+
 1.1.2
 - The parachute bag is solid while it is on your back and see-through while it is hidden, also with your outfits
 - Body armor stays in the preview while the parachute is highlighted

@@ -82,6 +82,12 @@ local function words_of(label: number): string?
     return if n > 0 then buffer.readstring(out, 0, n) else nil
 end
 
+-- Who is being played, from the game itself: their clothes may all be without a picture. Nil if it names neither.
+local function played(): string?
+    local ok, character = pcall(vise.native.call, "PLAYER::_GET_PLAYER_CHARACTER_HASH", "i32->u32", 0)
+    return if not ok then nil elseif character == JASON then "j" elseif character == LUCIA then "l" else nil
+end
+
 local function who(): string
     return if wheel.who == 0 then me elseif wheel.who == JASON then "j" else "l"
 end
@@ -261,7 +267,7 @@ end
 local function make_figure(): (any, string)
     local worn = read_me("MISC::_COPY_PED_OUTFIT_TO_COLLECTION")
     learn(worn)
-    me = Figure.whose(pictures, worn, me)
+    me = played() or Figure.whose(pictures, worn, me)
     local on: { [string]: boolean } = {}
     for _, item in worn do
         on[item.kit] = true
