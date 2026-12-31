@@ -63,7 +63,7 @@ There are no keys to learn and nothing to set up.
 
 ### Not working?
 
-Open `vise.log` in the game folder. It should have the lines `better_preview: loaded` and `better_preview plugin: ready, 10143 pictures`. If not, check your VISE version and that `packages/better_preview/vise.mod.json` exists.
+Open `vise.log` in the game folder. It should have the lines `better_preview: loaded` and `better_preview plugin: ready, 10147 pictures`. If not, check your VISE version and that `packages/better_preview/vise.mod.json` exists.
 
 ## Credits
 

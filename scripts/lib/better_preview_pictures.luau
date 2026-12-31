@@ -7,7 +7,7 @@ type Picture = { kit: string, who: string, slot: string, parts: { Part }, heel: 
 
 local BACKWARDS = "1465a09b" -- the variant of a cap worn backwards
 local SLOTS: { [number]: string } = {
-    [55] = "armor", [72] = "mask", [75] = "hair", [78] = "mask", [80] = "glasses", [88] = "headband", [90] = "hat", [95] = "headphones", [99] = "pack",
+    [55] = "armor", [56] = "parachute", [72] = "mask", [75] = "hair", [78] = "mask", [80] = "glasses", [88] = "headband", [90] = "hat", [95] = "headphones", [99] = "pack",
 }
 local HIDES_HAIR: { [number]: boolean } = { [78] = true, [90] = true } -- a mask over the whole head, a hat
 local ON_HEAD: { [string]: boolean } = { hat = true, headband = true, headphones = true, mask = true, glasses = true }
@@ -258,6 +258,11 @@ function Pictures.new(lists: { { [string]: string } })
         return listed(string.format("label:%s:%08x", who, label))[1]
     end
 
+    -- Kits of a single tile by the text label of its name, in every language
+    function p.labelled(label: number, who: string): { string }
+        return listed(string.format("tile:%s:%08x", who, label))
+    end
+
     function p.shown(kit: string, words: string?, who: string): string
         if words == nil or p.of(kit) ~= nil then
             return kit
@@ -267,6 +272,9 @@ function Pictures.new(lists: { { [string]: string } })
     end
 
     function p.fitted(from: Picture, who: string): Picture
+        if from.slot == "parachute" and from.who ~= who then -- drawn for each of them
+            return single(from.kit, if who == "j" then from.kit .. "_j" else from.kit) or from
+        end
         local to = table.clone(from)
         to.parts = {}
         -- new = old * size + offset

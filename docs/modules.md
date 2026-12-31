@@ -10,7 +10,7 @@ A kit is 8 lower case hex digits; `who` is "l" or "j"; colours are {r, g, b} fro
 
     Part    = { path (file name without folder or .png), layer, x, y, w, h, colour?, hair: boolean }   -- hair: takes the hair's colour, left out on a bald head
     Picture = { kit, who, slot, parts, heel ("" | "mid" | "high"), top, bottom, hides_hair, hood: booleans }
-    slot    = "hat" | "headband" | "headphones" | "mask" | "glasses" | "armor" | "hair" | "pack" | "clothes"
+    slot    = "hat" | "headband" | "headphones" | "mask" | "glasses" | "armor" | "parachute" | "hair" | "pack" | "clothes"
 
 - `p.of(kit, variant?)`: Picture or nil. A second id of a piece (`same:<kit>`) gives the other one's. Worn another way: `<kit>_<variant>` if listed, with its hood (`_u`, over everything; `hood` is true), the hair in a cap's opening (`_g`) and a cap's brim behind the head (`_r`). Else, for a cap backwards, the general cap in the colours of `back:<kit>`. Else the first picture.
 - `p.hair(style, under_hat, variant?)`: Picture or nil (nil under a hat if nothing of it shows). A headband that belongs to the style (`<kit>_w`) is its second part, in its own colours; not under a hat. `p.is_hair(kit)`. `p.dye(kit)`: colour or nil.
@@ -21,6 +21,8 @@ A kit is 8 lower case hex digits; `who` is "l" or "j"; colours are {r, g, b} fro
 - `p.pack_of(kits, who)`: the first of these kits that is a pack of this character, or nil. `p.pack_labelled(label, who)`: the same by the text label of its name (`label:<who>:<label>`), in every language. `p.pack(words, who)`: by its English name.
 - `p.shown(kit, words?, who)`: the kit itself if it has a picture, else the first with a picture of that name, else the kit.
 - `p.rim(kit)`, `p.goes_in(kit)`, `p.is_open(kit)`, `p.shortened(kit, boots)`: tall boots and trousers, made by `art/make_legs.py`. `Figure.dress` puts the boots over or under the trousers and gives the part a `cut` {split, left, right}: hidden from that row on, or if below 0 shown only from there on. It goes to the plugin as three more numbers after `<alpha>`.
+- `p.labelled(label, who)`: the same by the text label of the tile's name, for parachutes: `["tile:l:02874ce7"]`.
+- A parachute has a picture for each character: `<kit>`, and `<kit>_j`, which `p.fitted` takes for Jason.
 - `p.fitted(picture, who)`: a copy on that character's head (or body, for armor). Numbers from `["fit:head"]="0.959 21 33"` (size, right, down: Lucia = Jason * size + offset)
   and `["fit:body"]="0.945 0.957 21.9 45.9"` (width, height, right, down). Clothes, hair and packs stay as they are.
 

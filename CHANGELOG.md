@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1 - 2026-12-30
+
+- A preview of the parachute bag, for Lucia and Jason
+
 ## 1.1.0 - 2026-12-30
 
 - Pictures for 102 items that had none: helmets, bandanas, glasses, masks, gloves, shoes, shorts and more

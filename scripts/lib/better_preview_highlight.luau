@@ -9,7 +9,7 @@ local WORN: { [number]: boolean } = { [0xCAF69450] = true, [0x71CA3DD5] = true }
 type Slots = { [string]: boolean }
 -- What each single tile is about: a highlighted piece takes the place of the worn ones there.
 local HEADWEAR: Slots = { hat = true, headband = true, headphones = true }
-local SLOTS: { [number]: Slots } = { [0] = { mask = true }, [1] = HEADWEAR, [2] = HEADWEAR, [5] = { armor = true }, [6] = { glasses = true } }
+local SLOTS: { [number]: Slots } = { [0] = { mask = true }, [1] = HEADWEAR, [2] = HEADWEAR, [5] = { armor = true, parachute = true }, [6] = { glasses = true } }
 
 type Read = {
     mode: string, -- "none", "saved", "worn", "pack" or "item"
@@ -102,6 +102,9 @@ function Highlight.item(event: any, read: Read, worn: { [string]: boolean }, nam
         return { kit = kit, on = worn[kit] == true, how = "the one highlighted" }
     end
     local pictured: { string } = p.named(read.name, who)
+    if #pictured == 0 then
+        pictured = p.labelled(event.name, who)
+    end
     local all = if event.same ~= nil and event.same ~= "" then string.split(event.same, " ") else pictured
     local on: string? = nil
     for kit, is_on in worn do

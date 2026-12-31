@@ -276,7 +276,8 @@ local function make_figure(): (any, string)
         log_new("tile", `tile {read.tile} "{read.name or "-"}": {if found ~= nil then `{found.kit} ({found.how}), {if found.on then "on" else "off"}` else "not known"}`)
         if found ~= nil then
             local shown = pictures.shown(found.kit, read.name, who())
-            if read.slots.armor then
+            local picture = pictures.of(shown)
+            if picture ~= nil and picture.slot == "armor" then -- a parachute has the same tile
                 armor = shown
             end
             facts.item = { kit = found.kit, variant = last_variant[found.kit], shown = shown, on = found.on, slots = read.slots }
