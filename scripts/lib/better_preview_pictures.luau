@@ -143,6 +143,34 @@ function Pictures.new(lists: { { [string]: string } })
         return so or single(kit, kit)
     end
 
+    local inside: { [string]: boolean }, open: { [string]: boolean }, shortens: { [string]: boolean } = {}, {}, {}
+    for key, set in { ["legs:in"] = inside, ["legs:open"] = open, ["boots:short"] = shortens } do
+        for _, kit in if list[key] ~= nil then string.split(list[key], " ") else {} do
+            set[kit] = true
+        end
+    end
+
+    -- Tall boots: the column between the legs, and the row below the rim on the left and on the right. Nothing if they are not tall.
+    function p.rim(kit: string): { number }?
+        local line = list["rim:" .. (list["same:" .. kit] or kit)]
+        return if line ~= nil then numbers(line) else nil
+    end
+
+    -- Whether these trousers go into tall boots. All others hang over them.
+    function p.goes_in(kit: string): boolean
+        return inside[list["same:" .. kit] or kit] == true
+    end
+
+    -- Skirts and split legs: boots show in them.
+    function p.is_open(kit: string): boolean
+        return open[list["same:" .. kit] or kit] == true
+    end
+
+    -- These trousers as the game shortens them over rubber boots. Nothing if it does not.
+    function p.shortened(kit: string, boots: string): Picture?
+        return if shortens[list["same:" .. boots] or boots] then worn_so(list["same:" .. kit] or kit, "0039274d") else nil
+    end
+
     function p.is_hair(kit: string): boolean
         local found = p.of(kit)
         return found ~= nil and found.slot == "hair"
@@ -223,6 +251,11 @@ function Pictures.new(lists: { { [string]: string } })
     -- Not the other character's: a saved outfit can have the name of a pack of theirs
     function p.pack(words: string, who: string): string?
         return listed("pack:" .. who .. ":" .. string.lower(words))[1]
+    end
+
+    -- The same by the text label of its name, which every language shares
+    function p.pack_labelled(label: number, who: string): string?
+        return listed(string.format("label:%s:%08x", who, label))[1]
     end
 
     function p.shown(kit: string, words: string?, who: string): string

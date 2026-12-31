@@ -18,8 +18,9 @@ A kit is 8 lower case hex digits; `who` is "l" or "j"; colours are {r, g, b} fro
 - `p.doll(who, heel)`: Part.
 - `p.named(words, who)`: kits of hats, glasses, masks and armor of that name, with a picture first; the other character's if `who` has none.
 - `p.holds(pack)`: the kits a pack is made of, all with a picture, or nil. `tuck:<kit>` in the list: a tucked picture was made of the first one; `p.of` gives it for every state it has no picture of but the first one's.
-- `p.pack_of(kits, who)`: the first of these kits that is a pack of this character, or nil. `p.pack(words, who)`: the same by its English name.
+- `p.pack_of(kits, who)`: the first of these kits that is a pack of this character, or nil. `p.pack_labelled(label, who)`: the same by the text label of its name (`label:<who>:<label>`), in every language. `p.pack(words, who)`: by its English name.
 - `p.shown(kit, words?, who)`: the kit itself if it has a picture, else the first with a picture of that name, else the kit.
+- `p.rim(kit)`, `p.goes_in(kit)`, `p.is_open(kit)`, `p.shortened(kit, boots)`: tall boots and trousers, made by `art/make_legs.py`. `Figure.dress` puts the boots over or under the trousers and gives the part a `cut` {split, left, right}: hidden from that row on, or if below 0 shown only from there on. It goes to the plugin as three more numbers after `<alpha>`.
 - `p.fitted(picture, who)`: a copy on that character's head (or body, for armor). Numbers from `["fit:head"]="0.959 21 33"` (size, right, down: Lucia = Jason * size + offset)
   and `["fit:body"]="0.945 0.957 21.9 45.9"` (width, height, right, down). Clothes, hair and packs stay as they are.
 
@@ -49,7 +50,7 @@ A kit is 8 lower case hex digits; `who` is "l" or "j"; colours are {r, g, b} fro
 
 `Highlight.read(event, words_of, p, who)`: what the wheel event means. `words_of(label)`: text or nil.
 
-    { mode = "none" | "saved" | "worn" | "pack" | "item", on_items, on_outfits, tile, outfit, pack = kit?, pack_by = ("id" | "name")?, slots?, title = text?, name = text?, hide = { label } }
+    { mode = "none" | "saved" | "worn" | "pack" | "item", on_items, on_outfits, tile, outfit, pack = kit?, pack_by = ("id" | "label" | "name")?, slots?, title = text?, name = text?, hide = { label } }
 
 - `mode` "none": nothing to show (closed, another page, no outfit yet). `title` is drawn in the tile; `name` is what the name label says (nil for a numbered name's own label use).
 - `hide`: the labels the script blanks. Page -1 (the plugin cannot read the wheel) shows nothing and hides nothing.

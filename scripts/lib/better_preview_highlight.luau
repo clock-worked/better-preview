@@ -18,7 +18,7 @@ type Read = {
     tile: number,
     outfit: number,
     pack: string?,
-    pack_by: string?, -- "id" or "name"
+    pack_by: string?, -- "id", "label" or "name"
     slots: Slots?,
     title: string?,
     name: string?,
@@ -72,15 +72,20 @@ function Highlight.read(event: any, words_of: (number) -> string?, p: any, who: 
         read.slots = if slots ~= nil then table.clone(slots) else nil
         return read
     end
-    -- A pack is not looked up either: the items of that name tell, in every language. Else the English name.
+    -- A pack is not looked up either: the items of that name tell, or the label of the name, in every language. Else the English name.
     if not event.text and WORN[event.name] then
         read.mode = "worn"
         return read
     end
     if read.name ~= nil then
         read.pack = if event.same ~= nil and event.same ~= "" then p.pack_of(string.split(event.same, " "), who) else nil
-        read.pack_by = if read.pack ~= nil then "id" else "name"
-        read.pack = read.pack or p.pack(read.name, who)
+        read.pack_by = "id"
+        if read.pack == nil then
+            read.pack, read.pack_by = p.pack_labelled(event.name, who), "label"
+        end
+        if read.pack == nil then
+            read.pack, read.pack_by = p.pack(read.name, who), "name"
+        end
     end
     read.mode = if read.pack ~= nil then "pack" elseif event.outfit ~= 0 then "saved" else "none"
     return read

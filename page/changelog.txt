@@ -1,3 +1,9 @@
+1.1.0
+- Pictures for 102 items that had none: helmets, bandanas, glasses, masks, gloves, shoes, shorts and more
+- Outfits from the stores, sportswear included, show their preview in every language of the game, not only in English
+- Lucia's tall boots go with trousers as in the game: tight ones go inside, all others hang over them
+- Updating: close the game, delete packages/better_preview, then extract the new version
+
 1.0.1
 - The preview no longer stays on every page of the wheel, over the names, with some launchers
 - If VISE cannot read the clothes, vise.log says so once, in plain words, and the wheel stays as it is

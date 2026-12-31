@@ -304,9 +304,16 @@ struct Part {
     std::string name;
     float x = 0, y = 0, w = 0, h = 0;
     float colour[4]{1, 1, 1, 1};
+    // Trousers in boots: nothing of the leg left and right of `split` shows from these rows on. Below 0, for boots under trousers: only from there on.
+    float split = 0, ends[2]{1e6f, 1e6f};
+    bool hides(int column, int row) const
+    {
+        const float end = ends[column >= split];
+        return end < 0 ? row < -end : row >= end;
+    }
 };
 
-// "<name> <x> <y> <w> <h> <rrggbb> <alpha>;..." in drawing order. False if any of it cannot be read.
+// "<name> <x> <y> <w> <h> <rrggbb> <alpha>[ <split> <left end> <right end>];..." in drawing order. False if any of it cannot be read.
 inline bool parse(const std::string& text, std::vector<Part>& out)
 {
     for (size_t from = 0; from < text.size();) {
@@ -314,7 +321,8 @@ inline bool parse(const std::string& text, std::vector<Part>& out)
         char name[25]{};
         unsigned rgb = 0;
         Part p;
-        if (std::sscanf(text.substr(from, to - from).c_str(), "%24s %f %f %f %f %6x %f", name, &p.x, &p.y, &p.w, &p.h, &rgb, &p.colour[3]) != 7 ||
+        const int read = std::sscanf(text.substr(from, to - from).c_str(), "%24s %f %f %f %f %6x %f %f %f %f", name, &p.x, &p.y, &p.w, &p.h, &rgb, &p.colour[3], &p.split, p.ends, p.ends + 1);
+        if ((read != 7 && read != 10) ||
             !(p.w > 0 && p.h > 0 && p.w < 4096 && p.h < 4096 && std::fabs(p.x) < 4096 && std::fabs(p.y) < 4096 && p.colour[3] >= 0 && p.colour[3] <= 1))
             return false;
         p.name = name;
@@ -370,7 +378,7 @@ private:
             auto* to = &sum_[(static_cast<size_t>(y) * width + left) * 4];
             for (int x = left; x < right; ++x, to += 4) {
                 const auto* c = colours[row[x - static_cast<int>(p.x)]];
-                if (c[3] <= 0)
+                if (c[3] <= 0 || p.hides(x, y))
                     continue;
                 const float rest = 1 - c[3] * p.colour[3];
                 for (int i = 0; i < 3; ++i)
@@ -397,7 +405,7 @@ private:
                     mix(x0, y1, (1 - fx) * fy);
                 if (fx > 0 && fy > 0)
                     mix(x1, y1, fx * fy);
-                if (c[3] <= 0)
+                if (c[3] <= 0 || p.hides(x, y))
                     continue;
                 auto* to = &sum_[(static_cast<size_t>(y) * width + x) * 4];
                 const float alpha = c[3] * p.colour[3], rest = 1 - alpha;

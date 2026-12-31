@@ -2,7 +2,7 @@
 -- Better Preview: what is shown on the mannequin, from what the player has on and what the wheel has highlighted.
 -- `p` is what better_preview_pictures returns. The words and the interface: CONTEXT.md and docs/modules.md.
 type Colour = { number }
-type Part = { path: string, layer: number, x: number, y: number, w: number, h: number, colour: Colour?, hair: boolean?, alpha: number? }
+type Part = { path: string, layer: number, x: number, y: number, w: number, h: number, colour: Colour?, hair: boolean?, alpha: number?, cut: { number }? }
 type Picture = { kit: string, who: string, slot: string, parts: { Part }, heel: string, top: boolean, bottom: boolean, hides_hair: boolean, hood: boolean }
 type Pictures = {
     of: (kit: string, variant: string?) -> Picture?,
@@ -12,6 +12,10 @@ type Pictures = {
     doll: (who: string, heel: string) -> Part,
     holds: (pack: string) -> { string }?,
     fitted: (picture: Picture, who: string) -> Picture,
+    rim: (kit: string) -> { number }?,
+    goes_in: (kit: string) -> boolean,
+    is_open: (kit: string) -> boolean,
+    shortened: (kit: string, boots: string) -> Picture?,
 }
 type Item = { kit: string, variant: string?, shown: string }
 type Highlighted = { kit: string, variant: string?, shown: string, on: boolean, slots: { [string]: boolean } }
@@ -145,6 +149,33 @@ local function choose(p: Pictures, facts: Facts): ({ Item }, Item?)
     return list, faint
 end
 
+local OVER_LEGS, UNDER_LEGS = 32, 20 -- layers of boots; trousers are 30
+local HEM = 25 -- one leg of trousers can end this much higher than the other
+
+-- Tall boots and trousers, as in the game: tight ones go into the boots, the rest hangs over them, and rubber boots shorten some.
+local function legs(p: Pictures, items: { Item }): (string?, { number }?, boolean, boolean, number?)
+    local boots: string?, rim: { number }? = nil, nil
+    for _, item in items do
+        local found = p.rim(item.shown)
+        if found ~= nil then
+            boots, rim = item.shown, found
+        end
+    end
+    local over, into = false, false
+    local hem: number? = nil -- where trousers over the boots end
+    for _, item in if boots ~= nil then items else {} do
+        local picture = picture_of(p, item)
+        if picture ~= nil and p.goes_in(item.shown) then
+            into = true
+        elseif picture ~= nil and picture.bottom and not picture.top then
+            over = true
+            local whole = p.is_open(item.shown) or p.shortened(item.shown, boots :: string) ~= nil -- the rim shows beside a shortened leg
+            hem = if whole then nil else picture.parts[1].y + picture.parts[1].h - HEM
+        end
+    end
+    return boots, rim, over, into, hem
+end
+
 function Figure.dress(p: Pictures, facts: Facts): Result
     local items, faint = choose(p, facts)
     if items[1] ~= nil and slot_of(p, items[1]) == "pack" then
@@ -155,6 +186,8 @@ function Figure.dress(p: Pictures, facts: Facts): Result
     local parts: { Part } = {}
     local with_picture: { string }, without: { string } = {}, {}
     local said = { whose } -- for the key
+
+    local boots, rim, over, into, hem = legs(p, items)
 
     local function add(part: Part, alpha: number)
         if part.hair and hair_colour == nil then
@@ -184,7 +217,16 @@ function Figure.dress(p: Pictures, facts: Facts): Result
         covered = covered or picture.hides_hair
         hood = hood or picture.hood
         heel = if picture.heel ~= "" then picture.heel else heel
+        if boots ~= nil and not p.goes_in(item.shown) then
+            picture = p.shortened(item.shown, boots) or picture
+        end
         for _, part in p.fitted(picture, whose).parts do
+            if item.shown == boots and (over or into) then
+                part.layer = if over then UNDER_LEGS else OVER_LEGS
+                part.cut = if hem ~= nil then { 0, -hem, -hem } else nil -- no shaft beside the leg
+            elseif p.goes_in(item.shown) then
+                part.cut = rim
+            end
             add(part, if item == faint then NOT_ON else 1)
         end
     end
@@ -206,7 +248,7 @@ function Figure.dress(p: Pictures, facts: Facts): Result
         return if a.layer ~= b.layer then a.layer < b.layer else order[a] < order[b]
     end)
     for _, part in parts do
-        table.insert(said, table.concat({ part.path, part.layer, part.x, part.y, part.w, part.h, part.alpha or 1, table.concat(part.colour or {}, ",") }, " "))
+        table.insert(said, table.concat({ part.path, part.layer, part.x, part.y, part.w, part.h, part.alpha or 1, table.concat(part.colour or {}, ","), table.concat(part.cut or {}, ",") }, " "))
     end
     return { parts = parts, whose = whose, key = table.concat(said, "|"), with_picture = with_picture, without = without }
 end

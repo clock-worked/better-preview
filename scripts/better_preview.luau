@@ -306,7 +306,8 @@ local function show(figure: any?): boolean
     local parts: { string } = {}
     for _, p in if figure ~= nil then figure.parts else {} do
         local c = p.colour or { 1, 1, 1 }
-        table.insert(parts, string.format("%s %g %g %g %g %02X%02X%02X %g", p.path, p.x, p.y, p.w, p.h, math.round(c[1] * 255), math.round(c[2] * 255), math.round(c[3] * 255), p.alpha))
+        local cut = if p.cut ~= nil then " " .. table.concat(p.cut, " ") else ""
+        table.insert(parts, string.format("%s %g %g %g %g %02X%02X%02X %g%s", p.path, p.x, p.y, p.w, p.h, math.round(c[1] * 255), math.round(c[2] * 255), math.round(c[3] * 255), p.alpha, cut))
     end
     local scale = HEIGHT / (BOTTOM - TOP)
     local place = string.format("%.7g %.7g %.7g", -MIDDLE * scale, CENTRE - (TOP + BOTTOM) / 2 * scale, scale)

@@ -37,7 +37,7 @@ Better Preview is compatible with these mods by **Vause** (Vausito). They are op
 ## Requirements
 
 - **GTA VI build 1.0.2.1** on PC
-- **[VISE](https://github.com/letilav0/VISE/releases/latest)**. Made and tested with 1.1.0.
+- **[VISE](https://github.com/letilav0/VISE/releases/latest)**. Made and tested with 1.2.2.
 
 > **Do not put this mod in the `mods` folder.** It runs through VISE.
 
@@ -45,7 +45,7 @@ Better Preview is compatible with these mods by **Vause** (Vausito). They are op
 
 1. Install [VISE](https://github.com/letilav0/VISE/releases/latest) and start the game once to check that it works.
 2. Close the game.
-3. Extract the zip into the folder with your launcher's `.exe` (VODKA: the folder with `vodka.exe`; LMB: the `bin` folder). You should now have a `packages/better_preview` folder there.
+3. Extract the zip into the folder with your launcher's `.exe` (Suspect: the folder with `suspect-native.exe` or `suspect-classic.exe`; LMB: the `bin` folder; VODKA: the folder with `vodka.exe`). You should now have a `packages/better_preview` folder there.
 4. Start the game, open a trunk, go to **Items** and highlight an outfit.
 
 There are no keys to learn and nothing to set up.
@@ -56,14 +56,14 @@ There are no keys to learn and nothing to set up.
 
 ## Good to know
 
-- About 150 items have no picture yet, because there was none to draw them from. Most are helmets, piercings and a few uniforms. The preview shows the same item in another colour if it can, and otherwise leaves it out.
+- About 70 items have no picture yet, mostly ones without a name in the game and a few uniforms. The preview shows the same item in another colour if it can, and otherwise leaves it out.
 - Clothes added by other mods are not shown.
 - Jason's Thrillbilly MX Gear has no mannequin picture yet.
 - Outfit names in Cyrillic letters do not show properly in the tile.
 
 ### Not working?
 
-Open `vise.log` in the game folder. It should have the lines `better_preview: loaded` and `better_preview plugin: ready, 10013 pictures`. If not, check your VISE version and that `packages/better_preview/vise.mod.json` exists.
+Open `vise.log` in the game folder. It should have the lines `better_preview: loaded` and `better_preview plugin: ready, 10143 pictures`. If not, check your VISE version and that `packages/better_preview/vise.mod.json` exists.
 
 ## Credits
 

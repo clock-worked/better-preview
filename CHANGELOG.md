@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0 - 2026-12-30
+
+- Pictures for 102 items that had none: helmets, bandanas, glasses, masks, gloves, shoes, shorts and more
+- Outfits from the stores, sportswear included, show their preview in every language of the game, not only in English
+- Lucia's tall boots go with trousers as in the game: tight ones go inside, all others hang over them
+
 ## 1.0.1 - 2026-12-29
 
 - The preview no longer stays on every page of the wheel, over the names, with some launchers
